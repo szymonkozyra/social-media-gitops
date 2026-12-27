@@ -1,5 +1,5 @@
 ---
-# Namespace projektu
+# Namespace
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -8,7 +8,7 @@ metadata:
     environment: production
 
 ---
-# ConfigMap dla zmiennych niewrażliwych
+# ConfigMap for non-sensitive variables
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -21,7 +21,7 @@ data:
   SPRING_DATASOURCE_USERNAME: "postgres"
 
 ---
-# Secret dla zmiennych wrażliwych
+# Secret for sensitive variables
 apiVersion: v1
 kind: Secret
 metadata:
@@ -29,11 +29,11 @@ metadata:
   namespace: social-media-prod
 type: Opaque
 data:
-  # Hasło "123" zakodowane w base64
+  # “123” password encoded in Base64
   password: MTIz
 
 ---
-# ResourceQuota - Ochrona klastra przed atakami DoS i wyczerpaniem zasobów
+# ResourceQuota - cluster protection against DoS attacks and resource exhaustion
 apiVersion: v1
 kind: ResourceQuota
 metadata:

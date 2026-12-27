@@ -1,5 +1,5 @@
 ---
-# PersistentVolumeClaim - trwałe przechowywanie danych z bazy
+# PersistentVolumeClaim - permanent storage of data from the database
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -7,20 +7,20 @@ metadata:
   namespace: social-media-prod
 spec:
   accessModes:
-    - ReadWriteOnce # tylko 1 pod jednocześnie
+    - ReadWriteOnce # only 1 pod at a time
   resources:
     requests:
       storage: 1Gi
 
 ---
-# StatefulSet - stanowa baza danych
+# StatefulSet - state database
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: db-statefulset
   namespace: social-media-prod
   annotations:
-    kubernetes.io/change-cause: "Wdrożenie bazy jako StatefulSet z podpiętym PVC i wstrzykniętą konfiguracją"
+    kubernetes.io/change-cause: "Deploying the database as a StatefulSet with a PVC attached and a configuration injected"
 spec:
   serviceName: "db-service"
   replicas: 1
@@ -64,12 +64,12 @@ spec:
             limits:
               memory: "256Mi"
               cpu: "200m"
-          livenessProbe: # Sonda sprawdzająca, czy silnik bazy żyje
+          livenessProbe: # a probe checking whether the base engine is active
             exec:
               command: ["pg_isready", "-U", "postgres", "-d", "productcataloglab"]
             initialDelaySeconds: 15
             periodSeconds: 10
-          readinessProbe: # Sonda sprawdzająca, czy można już wysyłać zapytania SQL
+          readinessProbe: # a probe checking whether SQL queries can already be sent
             exec:
               command: ["pg_isready", "-U", "postgres", "-d", "productcataloglab"]
             initialDelaySeconds: 5
@@ -80,7 +80,7 @@ spec:
             claimName: postgres-pvc
 
 ---
-# Service - wewnętrzny punkt dostępu do bazy
+# Service - internal database access point
 apiVersion: v1
 kind: Service
 metadata:
@@ -92,10 +92,10 @@ spec:
   ports:
     - port: 5432
       targetPort: 5432
-  type: ClusterIP # baza ukryta wewnątrz klastra (brak dostępu z zewnątrz)
+  type: ClusterIP # database hidden inside the cluster (no external access)
 
 ---
-# Network Policy - Zapora sieciowa dla bazy danych
+# Network Policy - Database Firewall
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -111,7 +111,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              # tylko pody z etykietą 'app: backend' mogą połączyć się z bazą na porcie 5432
+              # only pods labeled ‘app: backend’ can connect to the database on port 5432
               app: backend
       ports:
         - protocol: TCP

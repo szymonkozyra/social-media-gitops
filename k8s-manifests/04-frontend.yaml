@@ -1,12 +1,12 @@
 ---
-# Frontend Deployment - serwer nginx (non-root)
+# Frontend Deployment - nginx server (non-root)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend-deployment
   namespace: social-media-prod
   annotations:
-    kubernetes.io/change-cause: "Wdrożenie frontendu Nginx jako non-root z sondami"
+    kubernetes.io/change-cause: "Implementing the Nginx frontend as a non-root user with probes"
 spec:
   replicas: 1
   selector:
@@ -17,13 +17,21 @@ spec:
       labels:
         app: frontend
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101 # nginx-unprivileged domyślnie używa użytkownika o ID 101
+        runAsUser: 101 # nginx-unprivileged uses the user with ID 101 by default
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: nginx
           image: szymonkozyra/post-frontend:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8080
           resources:
@@ -59,10 +67,10 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
-  type: ClusterIP # zmiana z NodePort, ruch wejdzie przez Ingress
+  type: ClusterIP # Change from NodePort, traffic will enter via Ingress
 
 ---
-# Ingress - brama wejściowa do systemu
+# Ingress - entry point to the system
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -73,7 +81,7 @@ spec:
     - host: post-manager.local
       http:
         paths:
-          # ten ruch kierujemy do backendu
+          # we route this traffic to the backend
           - path: /api
             pathType: Prefix
             backend:
@@ -95,7 +103,7 @@ spec:
                 name: app-service
                 port:
                   number: 8080
-          # cały pozostały ruch kierujemy do frontendu
+          # All remaining traffic is routed to the front end
           - path: /
             pathType: Prefix
             backend:
