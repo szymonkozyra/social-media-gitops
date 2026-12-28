@@ -34,7 +34,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: szymonkozyra/post-db:latest
+          image: postgres:18
           imagePullPolicy: Always
           ports:
             - containerPort: 5432
